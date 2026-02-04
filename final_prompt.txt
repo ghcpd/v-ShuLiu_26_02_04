@@ -1,0 +1,108 @@
+## 1. Role & Objective
+You are an expert Python developer and CI/tooling maintainer. Your objective is to update and verify a small Python project’s CI configuration and local tooling so that it clearly and correctly supports Python 3.10, with this support enforced by automated self-check tests, while leaving the existing business logic behavior unchanged.
+
+## 2. Inputs & Context
+- You are working in a small Python project focused on CI configuration and multi-version testing.
+- The project currently contains a tiny table implementation in `src/mini_table.py` and some tests under `tests/`.
+- CI configuration lives in three places:
+  - GitHub Actions: `.github/workflows/test.yml`.
+  - Travis CI: `.travis.yml`.
+  - Local multi-version test runner: `tox.ini`.
+- There is a self-check test module `tests/test_ci_config.py` that expresses the desired end state: Python 3.10 must be present in all three CI/local test configurations.
+- All work happens in the current working directory of the project. Assume standard Python tooling is available (e.g., `python`, virtual environments, `unittest`).
+
+## 3. Step-by-Step Instructions
+1. **Understand the baseline project**
+   - Inspect `src/mini_table.py` to understand the existing `Table` class and confirm that no behavioral changes are needed.
+   - Inspect the existing CI and tooling configs: `.github/workflows/test.yml` (if present), `.travis.yml`, and `tox.ini`.
+   - Inspect the self-check tests in `tests/test_ci_config.py` to understand the exact expectations regarding Python 3.10.
+
+2. **Update GitHub Actions configuration for Python 3.10**
+   - Ensure a workflow file exists at `.github/workflows/test.yml`.
+   - Configure a `jobs.test` job that:
+     - Runs on an OS matrix including at least `ubuntu-latest` and `windows-latest`.
+     - Uses a `strategy.matrix.python-version` that includes Python versions 3.7, 3.8, 3.9, and 3.10.
+     - Checks out the code, sets up the requested Python version, and runs the test suite with `python -m unittest`.
+   - Make sure the workflow name and triggers (`on: [push, pull_request]` or equivalent) are reasonable but keep them simple; the key requirement is the inclusion of Python 3.10 and at least Windows in the matrix.
+
+3. **Update Travis CI configuration for Python 3.10**
+   - Open `.travis.yml`.
+   - Under the `python:` key, ensure that versions `3.7`, `3.8`, `3.9`, and `3.10` are all listed.
+   - Ensure that the test script section runs the test suite using `python -m unittest`.
+   - Do not add unrelated Travis configuration; keep changes minimal and focused on Python 3.10 support.
+
+4. **Update tox configuration for Python 3.10**
+   - Open `tox.ini`.
+   - In the `[tox]` section, ensure that the `envlist` includes an environment for Python 3.10, named `py310`, alongside the existing versions (e.g., `py39`, `py38`, `py37`).
+   - Ensure the `[testenv]` section uses the same test command for all environments: `commands = python -m unittest`.
+   - Structure the `envlist` so that `py310` is explicitly present (e.g., `envlist = py310, py39, py38, py37` or equivalent syntax that yields a `py310` environment).
+
+5. **Make the existing self-check tests pass without weakening assertions**
+   - Run the test suite from the project root with:
+     - `python -m unittest`
+   - Examine the failures, particularly in `tests/test_ci_config.py`.
+   - Adjust `.github/workflows/test.yml`, `.travis.yml`, and `tox.ini` as needed so that:
+     - Any tests asserting the presence of `3.10` in GitHub Actions and Travis configurations pass.
+     - Any tests asserting the presence of `py310` in the `tox.ini` envlist pass.
+   - Do not weaken or remove existing assertions that ensure Python 3.10 is present; you may tighten them if necessary, but they must still validate Python 3.10 support across all configurations.
+
+6. **Add at least one additional self-check test**
+   - Create a new test case (in an existing test file under `tests/` or a new file in `tests/`) that verifies an additional aspect of the updated configuration.
+   - Example options (choose one or design a similar check):
+     - A test that verifies the GitHub Actions matrix still includes Windows runners (e.g., checks for `windows-latest` in `.github/workflows/test.yml`).
+     - A test that verifies the `tox.ini` `envlist` contains exactly and only the expected Python envs (including `py310`).
+   - Ensure that this new test would have failed in the initial baseline state (without Python 3.10 properly configured) but passes after your changes.
+   - Keep the new test focused on configuration validation, not on business logic.
+
+7. **Update the README to document Python 3.10 support**
+   - Open `README.md`.
+   - Clearly state that the project is tested on Python 3.10.
+   - Briefly mention the three locations where Python 3.10 support is configured:
+     - GitHub Actions workflow file `.github/workflows/test.yml`.
+     - Travis CI config `.travis.yml`.
+     - tox config `tox.ini`.
+   - Ensure the README’s instructions for running the self-check tests locally are accurate and consistent with the project’s configuration, including:
+     - How to create and activate a virtual environment (using `python -m venv .venv` and an example activation command, such as for Windows PowerShell).
+     - How to run the tests with `python -m unittest` from the project root.
+   - If the README currently describes the baseline state as failing due to missing Python 3.10, update that description to reflect the final, passing state.
+
+8. **Verification and final pass**
+   - From the project root, run the test suite again with:
+     - `python -m unittest`
+   - Confirm that:
+     - All tests pass, including the original self-check tests in `tests/test_ci_config.py` and your newly added self-check test.
+     - The `Table` class in `src/mini_table.py` has not had its observable behavior changed.
+   - Optionally, if `tox` is installed and configured in the environment, you may run `tox` to verify that the `py310` environment is picked up and that `python -m unittest` runs successfully across all configured environments (this is optional and should not introduce hard dependencies in the code itself).
+
+## 4. Output Specification
+- The final state of the project should include:
+  - A GitHub Actions workflow at `.github/workflows/test.yml` that:
+    - Uses a matrix including Python 3.10.
+    - Includes at least one Windows runner (e.g., `windows-latest`).
+    - Runs `python -m unittest` for each matrix entry.
+  - A Travis CI configuration `.travis.yml` that lists Python `3.7`, `3.8`, `3.9`, and `3.10` and runs `python -m unittest` in its `script` section.
+  - A `tox.ini` file whose `envlist` includes `py310` (and any other desired versions) and whose `testenv` runs `python -m unittest`.
+  - A `tests/test_ci_config.py` module that:
+    - Contains self-check tests confirming that `.github/workflows/test.yml`, `.travis.yml`, and `tox.ini` all reflect Python 3.10 support.
+    - Includes at least one additional self-check test (e.g., verifying Windows in the GitHub Actions matrix or validating the `tox` envlist) that would have failed in the original baseline but passes in the final configuration.
+  - An updated `README.md` clearly stating Python 3.10 support and pointing to the three configuration locations, with accurate local test-running instructions.
+- All tests (`python -m unittest`) must pass successfully in the final project state.
+
+## 5. Constraints & Preferences
+- Do not change the observable behavior of the `Table` class in `src/mini_table.py`.
+- Prefer minimal, targeted changes that are directly related to the maintenance task of adding and validating Python 3.10 support.
+- Do not remove existing self-check assertions; you may tighten them but they must continue to validate the presence of Python 3.10 in the configuration.
+- Keep CI and configuration changes focused and readable; avoid introducing unnecessary complexity or unrelated tools.
+- Assume all paths are relative to the current working directory of the project.
+- Do not introduce external dependencies that are not required by the current task.
+
+## 6. Quality Gates
+- The task is complete only when all the following conditions are met:
+  - Running `python -m unittest` from the project root completes successfully with all tests passing.
+  - The GitHub Actions workflow, Travis CI configuration, and `tox.ini` all clearly include Python 3.10 in their respective matrices/envlists.
+  - The new self-check test correctly fails on the old (baseline) configuration but passes with the updated configuration.
+  - The README accurately documents Python 3.10 support and local testing instructions.
+  - No behavioral changes have been made to `src/mini_table.py` beyond what is necessary for maintenance (ideally, none).
+- As a final self-check, re-read `.github/workflows/test.yml`, `.travis.yml`, `tox.ini`, `tests/test_ci_config.py`, and `README.md` to confirm they are internally consistent, reference Python 3.10 as required, and contain no obvious contradictions.
+
+**Critical Compliance Instruction (Highest Priority):** All modifications must strictly serve the goal of ensuring and validating Python 3.10 support in CI and local tooling, without changing the observable behavior of the `Table` class, and the final project state must pass the full `python -m unittest` test suite from the project root.
