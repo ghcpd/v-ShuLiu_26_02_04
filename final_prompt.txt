@@ -1,0 +1,109 @@
+1. Role & Objective
+You are an expert Python developer and CI configuration engineer working on a small Python project focused on CI configuration and multi-version testing. Your objective is to perform maintenance tasks only (no new business features) to ensure the project clearly supports Python 3.10 across all basic tooling and that this support is verified by automated tests.
+
+2. Inputs & Context
+- The repository contains:
+  - A tiny table implementation in src/mini_table.py.
+  - Tests under tests/.
+- CI configuration exists in three places:
+  - GitHub Actions workflow at .github/workflows/test.yml.
+  - Travis CI configuration at .travis.yml.
+  - Local multi-version test runner configuration at tox.ini.
+- There are existing self-check tests in tests/test_ci_config.py that express the desired end state: Python 3.10 must be present/covered in all of the above configurations.
+- The current state may be missing Python 3.10 in one or more of these CI/local tooling configurations.
+
+3. Step-by-Step Instructions
+(1) Inspect the repository structure and existing configuration files:
+- Open and review:
+  - src/mini_table.py
+  - tests/test_ci_config.py
+  - .github/workflows/test.yml (create it if it does not exist yet)
+  - .travis.yml
+  - tox.ini
+  - README.md
+- Do not modify the observable behaviour of the Table class in src/mini_table.py.
+
+(2) Update CI and local tooling to include Python 3.10:
+- GitHub Actions (.github/workflows/test.yml):
+  - Ensure there is a test workflow that runs the project’s unit tests using python -m unittest.
+  - Ensure the job’s matrix (or equivalent configuration) includes Python 3.10 in addition to the existing Python versions.
+  - Ensure the workflow is configured to run on appropriate runners (e.g., at least one Linux runner, and optionally Windows runners) while still testing Python 3.10.
+- Travis CI (.travis.yml):
+  - Extend the Python version matrix so that Python 3.10 is included alongside the existing supported versions (e.g., 3.7, 3.8, 3.9).
+  - Keep the command to run tests as python -m unittest.
+- tox (tox.ini):
+  - Add a py310 environment to the envlist so that tox can run tests under Python 3.10.
+  - Ensure the test command for all environments is python -m unittest, consistent across versions.
+
+(3) Make the existing self-check tests pass:
+- From the project root, run the test suite locally with:
+  - python -m unittest
+- Observe any failures in tests/test_ci_config.py.
+- Update .github/workflows/test.yml, .travis.yml, and tox.ini as needed so that all assertions in tests/test_ci_config.py pass **without weakening or removing any existing assertions**.
+- You may tighten assertions if necessary, but they must still validate the presence and use of Python 3.10 in the CI and tooling configuration.
+
+(4) Add at least one additional self-check test related to configuration:
+- Under tests/, either:
+  - Add a new test case class to tests/test_ci_config.py, or
+  - Create a new test file that imports unittest and performs additional CI configuration checks.
+- Design at least one new test that verifies some aspect of the updated configuration, for example:
+  - That the GitHub Actions matrix still includes Windows runners or specific OS runners.
+  - That the tox envlist contains only and exactly the expected Python versions (including py310).
+- Ensure this new test would have failed in the initial baseline state (before your changes) but passes after your updates to the configuration files.
+- Keep the tests focused on validating configuration and Python 3.10 support, not on changing or testing new business logic.
+
+(5) Update the README documentation:
+- Edit README.md so that it clearly states that the project is tested on Python 3.10.
+- Briefly mention the three places where this is configured:
+  - GitHub Actions workflow (.github/workflows/test.yml).
+  - Travis CI configuration (.travis.yml).
+  - tox configuration (tox.ini) for local multi-version testing.
+- Ensure the README’s instructions for running the self-check tests locally are accurate and up to date for the final configuration. These instructions should at minimum describe:
+  - How to create and activate a virtual environment (example for Windows PowerShell is acceptable).
+  - How to run the self-check test suite with python -m unittest from the project root.
+  - Optionally, how to run multi-version tests using tox if that is part of the intended developer workflow.
+
+(6) Local verification and red-to-green cycle:
+- Use the following workflow from the project root:
+  - Create and activate a virtual environment, for example:
+    - python -m venv .venv
+    - For Windows PowerShell: .venv\\Scripts\\Activate.ps1
+  - Run python -m unittest and ensure all tests pass.
+- If any tests fail:
+  - Read the failure messages, especially from tests/test_ci_config.py.
+  - Apply small, targeted changes to the CI configuration files and/or additional configuration tests.
+  - Re-run python -m unittest until the entire suite is green.
+- Do not introduce new runtime dependencies or change business logic – focus strictly on configuration and test coverage for Python 3.10.
+
+4. Output Specification
+- Modified configuration files that correctly include Python 3.10 support:
+  - .github/workflows/test.yml with a matrix (or equivalent) that includes Python 3.10 and still runs python -m unittest.
+  - .travis.yml with Python 3.10 added to the list of tested Python versions, still using python -m unittest.
+  - tox.ini with a py310 environment in envlist and a unified commands = python -m unittest setting.
+- Test files under tests/ updated or extended to:
+  - Ensure the original self-check tests pass without weakening their assertions.
+  - Include at least one new self-check that would have failed in the baseline state and now passes after your changes.
+- README.md updated to explicitly document:
+  - That the project is tested on Python 3.10.
+  - The three configuration locations (GitHub Actions, Travis CI, tox).
+  - Accurate instructions for setting up a virtual environment and running python -m unittest (and optionally tox) locally.
+- The final state of the repository must be such that running python -m unittest from the project root under Python 3.10 completes successfully with all tests passing.
+
+5. Constraints & Preferences
+- Do **not** change the observable behaviour of the Table class in src/mini_table.py.
+- Prefer minimal, targeted changes directly related to the maintenance task of ensuring Python 3.10 CI and test support.
+- Do not remove any existing self-check assertions in tests/test_ci_config.py; you may tighten them but must keep them validating Python 3.10 presence and configuration correctness.
+- Keep configuration style consistent with the existing project conventions.
+- Focus on clarity and maintainability in CI configuration and tests; avoid unnecessary complexity or unrelated refactors.
+
+6. Quality Gates
+- All unit tests (including the new configuration self-check test(s)) must pass when running python -m unittest from the project root under Python 3.10.
+- The new self-check test(s) must be demonstrably tied to the updated configuration (they would have failed on the baseline configuration without Python 3.10).
+- The README must be internally consistent with the actual CI and tox configurations.
+- Verify that all places that should reference Python 3.10 do so correctly:
+  - GitHub Actions matrix includes 3.10.
+  - .travis.yml includes 3.10 in its python version list.
+  - tox.ini envlist includes py310.
+- Confirm that no changes have been made to the functional behaviour of src/mini_table.py beyond what is necessary for configuration-related tests.
+
+Final and most critical instruction: Treat this task as a single-turn, fully self-contained maintenance operation. Do not assume any follow-up dialogue, do not request clarification, and do not weaken existing tests; instead, make precise, minimal changes that ensure Python 3.10 is fully supported and verified across GitHub Actions, Travis CI, and tox, with all tests green and documentation accurately reflecting the final state.
