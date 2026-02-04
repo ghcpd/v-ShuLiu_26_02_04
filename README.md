@@ -1,26 +1,13 @@
-## Local development
+# Python 3.10 CI Configuration
 
-1. Create and activate a virtual environment (example for Windows PowerShell):
+This project is tested on Python 3.7, 3.8, 3.9, and **3.10**. The Python 3.10
+support is verified in three places:
 
-   ```powershell
-   python -m venv .venv
-   .venv\\Scripts\\Activate.ps1
-   ```
-
-2. Install any development tools you need (there are no hard runtime
-   dependencies for this tiny example).
-
-3. Run the self-check test suite:
-
-   ```bash
-   python -m unittest
-   ```
-
-   In the initial baseline state this should fail because Python 3.10
-   is missing from the CI configuration.
-
-4. Once you have updated all required CI configs to include Python 3.10,
-   re-run the tests and ensure everything is green.
+- **GitHub Actions**: `.github/workflows/test.yml` – Runs tests on both Linux and
+  Windows runners across all supported Python versions.
+- **Travis CI**: `.travis.yml` – Configured to test all supported versions.
+- **Local testing**: `tox.ini` – Defines environments for multi-version local
+  testing using tox.
 
 ## Local development
 
@@ -40,56 +27,10 @@
    python -m unittest
    ```
 
-   In the initial baseline state this should fail because Python 3.10
-   is missing from the CI configuration.
+   This verifies that Python 3.10 is properly included in all CI configurations.
 
-4. Once you have updated all required CI configs to include Python 3.10,
-   re-run the tests and ensure everything is green.
-
-## Local development
-
-1. Create and activate a virtual environment (example for Windows PowerShell):
-
-   ```powershell
-   python -m venv .venv
-   .venv\\Scripts\\Activate.ps1
-   ```
-
-2. Install any development tools you need (there are no hard runtime
-   dependencies for this tiny example).
-
-3. Run the self-check test suite:
+4. To test locally across multiple Python versions, use tox:
 
    ```bash
-   python -m unittest
+   tox
    ```
-
-   In the initial baseline state this should fail because Python 3.10
-   is missing from the CI configuration.
-
-4. Once you have updated all required CI configs to include Python 3.10,
-   re-run the tests and ensure everything is green.
-
-## Local development
-
-1. Create and activate a virtual environment (example for Windows PowerShell):
-
-   ```powershell
-   python -m venv .venv
-   .venv\\Scripts\\Activate.ps1
-   ```
-
-2. Install any development tools you need (there are no hard runtime
-   dependencies for this tiny example).
-
-3. Run the self-check test suite:
-
-   ```bash
-   python -m unittest
-   ```
-
-   In the initial baseline state this should fail because Python 3.10
-   is missing from the CI configuration.
-
-4. Once you have updated all required CI configs to include Python 3.10,
-   re-run the tests and ensure everything is green.
