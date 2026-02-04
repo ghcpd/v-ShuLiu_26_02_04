@@ -22,6 +22,11 @@ class CiConfigTests(unittest.TestCase):
         # We expect the matrix to contain 3.10, but in the baseline it does not.
         self.assertIn("3.10", content)
 
+    def test_github_actions_includes_windows(self):
+        content = self._read_text(".github/workflows/test.yml")
+        # Ensure we still test on Windows runners as well
+        self.assertIn("windows-latest", content)
+
     def test_travis_includes_py310(self):
         content = self._read_text(".travis.yml")
         self.assertIn("3.10", content)
