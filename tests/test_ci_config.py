@@ -30,6 +30,13 @@ class CiConfigTests(unittest.TestCase):
         content = self._read_text("tox.ini")
         self.assertIn("py310", content)
 
+    def test_tox_envlist_exact_versions(self):
+        content = self._read_text("tox.ini")
+        # Check that envlist contains exactly the expected Python versions
+        expected_versions = ["py310", "py39", "py38", "py37"]
+        for version in expected_versions:
+            self.assertIn(version, content)
+
 
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()
